@@ -3,7 +3,7 @@ import { computed, onMounted, ref } from 'vue'
 import { useRouter } from 'vue-router'
 import { api } from '../lib/api'
 import { coverGradient } from '../lib/ui'
-import { ArrowLeft, ArrowRight } from 'lucide-vue-next'
+import { ArrowLeft, ArrowRight, BookMarked } from 'lucide-vue-next'
 
 const props = defineProps({ id: { type: [String, Number], required: true } })
 const router = useRouter()
@@ -67,9 +67,20 @@ function back() {
         <p class="reading">{{ current.body }}</p>
       </div>
 
+      <!-- Sources (shown on the last page) -->
+      <div class="card sources" v-if="isLast && module.references && module.references.length">
+        <h3 class="sources-title"><BookMarked :size="18" /> Sources for this module</h3>
+        <ol>
+          <li v-for="(r, i) in module.references" :key="i">
+            <a v-if="r.url" :href="r.url" target="_blank" rel="noopener noreferrer">{{ r.citation }}</a>
+            <span v-else>{{ r.citation }}</span>
+          </li>
+        </ol>
+      </div>
+
       <!-- Nav -->
       <div class="pager">
-        <button class="btn-ghost" :disabled="step === 0" @click="back">
+        <button class="btn btn-ghost" :style="{ visibility: step === 0 ? 'hidden' : 'visible' }" @click="back">
           <ArrowLeft :size="16" /> Back
         </button>
         <button class="btn" @click="next">
@@ -91,4 +102,9 @@ function back() {
 .step-dot.done { background: var(--brand-2); }
 .card .reading { font-size:16.5px; }
 .pager { display:flex; justify-content:space-between; align-items:center; margin-top:20px; gap:12px; }
+.sources-title { display:flex; align-items:center; gap:8px; margin:0 0 10px; }
+.sources ol { margin:0; padding-left:20px; display:flex; flex-direction:column; gap:8px; }
+.sources li { font-size:14px; color:var(--ink-soft); line-height:1.5; }
+.sources a { color:var(--brand); text-decoration:none; }
+.sources a:hover { text-decoration:underline; }
 </style>
