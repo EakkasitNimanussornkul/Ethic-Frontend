@@ -97,6 +97,8 @@ a { color: inherit; }
   background: #fff; color: var(--brand); border: 1px solid var(--border); box-shadow: none;
 }
 .btn-ghost:hover { background: var(--brand-tint); }
+.btn-danger { background: var(--bad); box-shadow: 0 6px 16px rgba(224, 72, 61, .28); }
+.btn-danger:hover { background: #cc3a30; }
 .btn-block { width: 100%; }
 button.link { background: none; border: 0; padding: 0; color: var(--brand); cursor: pointer;
   font: inherit; font-weight: 600; }
