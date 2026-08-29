@@ -37,6 +37,6 @@ async function logout() { await auth.signOut(); router.push({ name: 'login' }) }
       </p>
     </div>
 
-    <button class="btn-ghost" @click="logout">Sign out</button>
+    <button class="btn btn-ghost" @click="logout">Sign out</button>
   </div>
 </template>
