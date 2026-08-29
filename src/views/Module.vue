@@ -1,16 +1,17 @@
 <script setup>
-import { ArrowLeft, ArrowRight, BookOpen, Lightbulb, Check } from 'lucide-vue-next'
-import { onMounted, ref } from 'vue'
+import { computed, onMounted, ref } from 'vue'
+import { useRouter } from 'vue-router'
 import { api } from '../lib/api'
 import { coverGradient } from '../lib/ui'
+import { ArrowLeft, ArrowRight } from 'lucide-vue-next'
 
 const props = defineProps({ id: { type: [String, Number], required: true } })
+const router = useRouter()
 
 const module = ref(null)
 const loading = ref(true)
 const error = ref('')
-const saving = ref(false)
-const saved = ref(false)
+const step = ref(0) // which section page we're on
 
 onMounted(async () => {
   try { module.value = await api.getModule(props.id) }
@@ -18,10 +19,20 @@ onMounted(async () => {
   finally { loading.value = false }
 })
 
-async function markRead() {
-  saving.value = true
-  try { await api.saveProgress(Number(props.id), { completed: true }); saved.value = true }
-  finally { saving.value = false }
+const sections = computed(() => module.value?.sections || [])
+const current = computed(() => sections.value[step.value])
+const isLast = computed(() => step.value === sections.value.length - 1)
+
+function next() {
+  if (isLast.value) {
+    router.push({ name: 'quiz', params: { id: module.value.id } })
+  } else {
+    step.value++
+    window.scrollTo({ top: 0, behavior: 'smooth' })
+  }
+}
+function back() {
+  if (step.value > 0) { step.value--; window.scrollTo({ top: 0, behavior: 'smooth' }) }
 }
 </script>
 
@@ -31,30 +42,38 @@ async function markRead() {
     <p v-if="error" class="error">{{ error }}</p>
 
     <template v-if="module">
-      <RouterLink to="/" class="breadcrumb"><ArrowLeft :size="15" /> All modules</RouterLink>
+      <RouterLink to="/" class="breadcrumb" style="display:inline-flex;align-items:center;gap:4px">
+        <ArrowLeft :size="15" /> All modules
+      </RouterLink>
 
       <div class="lesson-head" :style="{ background: coverGradient(module.order) }">
         <p class="eyebrow" style="color:rgba(255,255,255,.85)">Module {{ module.order }}</p>
         <h1>{{ module.title }}</h1>
       </div>
 
-      <div class="card">
-        <h3 class="sec"><BookOpen :size="18" /> Reading</h3>
-        <p class="reading">{{ module.content }}</p>
+      <!-- Step progress -->
+      <div class="steps">
+        <div v-for="(s, i) in sections" :key="i" class="step-dot"
+          :class="{ active: i === step, done: i < step }" @click="step = i"></div>
+        <span class="muted" style="margin-left:auto; font-size:13px">
+          Section {{ step + 1 }} of {{ sections.length }}
+        </span>
       </div>
 
-      <div class="card">
-        <h3 class="sec"><Lightbulb :size="18" /> Case study</h3>
-        <p class="reading">{{ module.case_study }}</p>
+      <!-- Current section (one page at a time) -->
+      <div class="card" v-if="current">
+        <p class="eyebrow">Section {{ step + 1 }}</p>
+        <h2 style="margin:6px 0 14px">{{ current.heading }}</h2>
+        <p class="reading">{{ current.body }}</p>
       </div>
 
-      <div class="actionbar">
-        <RouterLink v-if="module.questions.length"
-          class="btn" :to="{ name: 'quiz', params: { id: module.id } }">
-          Take the quiz <ArrowRight :size="16" />
-        </RouterLink>
-        <button class="btn-ghost" :disabled="saving || saved" @click="markRead">
-          <Check v-if="saved" :size="16" /> {{ saved ? 'Marked as read' : 'Mark as read' }}
+      <!-- Nav -->
+      <div class="pager">
+        <button class="btn-ghost" :disabled="step === 0" @click="back">
+          <ArrowLeft :size="16" /> Back
+        </button>
+        <button class="btn" @click="next">
+          {{ isLast ? 'Go to the test' : 'Next section' }} <ArrowRight :size="16" />
         </button>
       </div>
     </template>
@@ -62,10 +81,14 @@ async function markRead() {
 </template>
 
 <style scoped>
-.lesson-head { color:#fff; border-radius: 20px; padding: 30px 30px; margin: 14px 0 22px;
+.lesson-head { color:#fff; border-radius: 20px; padding: 32px 30px; margin: 14px 0 20px;
   box-shadow: 0 12px 30px rgba(90,63,240,.22); }
 .lesson-head h1 { color:#fff; margin: 6px 0 0; }
-.actionbar { display:flex; gap:12px; align-items:center; margin-top: 22px; flex-wrap: wrap; }
-.sec { display:flex; align-items:center; gap:8px; }
-.breadcrumb { display:inline-flex; align-items:center; gap:4px; }
+.steps { display:flex; align-items:center; gap:8px; margin-bottom:16px; }
+.step-dot { width:34px; height:6px; border-radius:999px; background:#e1e4f0; cursor:pointer;
+  transition: background .2s; }
+.step-dot.active { background: var(--brand); }
+.step-dot.done { background: var(--brand-2); }
+.card .reading { font-size:16.5px; }
+.pager { display:flex; justify-content:space-between; align-items:center; margin-top:20px; gap:12px; }
 </style>
