@@ -56,6 +56,7 @@ const firstName = computed(() => (auth.user?.email || '').split('@')[0])
         </div>
         <div class="body">
           <h3>{{ m.title }}</h3>
+          <p v-if="m.summary" class="muted" style="margin:0; font-size:14px">{{ m.summary }}</p>
           <div class="foot">
             <span v-if="progress[m.id]?.completed" class="pill ok"><Check :size="14" /> Completed</span>
             <span v-else-if="progress[m.id]?.best_score != null" class="pill">In progress</span>
