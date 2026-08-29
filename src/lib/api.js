@@ -26,10 +26,10 @@ async function request(path, options = {}) {
 export const api = {
   listModules: () => request('/api/modules'),
   getModule: (id) => request(`/api/modules/${id}`),
-  gradeQuiz: (questionId, answer) =>
-    request('/api/quizzes/grade', {
+  submitQuiz: (moduleId, answers) =>
+    request('/api/quizzes/submit', {
       method: 'POST',
-      body: JSON.stringify({ question_id: questionId, answer }),
+      body: JSON.stringify({ module_id: moduleId, answers }),
     }),
   getProgress: () => request('/api/progress'),
   saveProgress: (moduleId, { completed = false, score = null } = {}) =>
